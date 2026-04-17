@@ -1,0 +1,142 @@
+---
+import BaseLayout from "../../layout/BaseLayout.astro";
+import { getQuestionsBySubject, groupByChapter, subjectInfo } from "../../lib/questions";
+
+export async function getStaticPaths() {
+  const subjects = Object.keys(subjectInfo); // generate paages for all subjects we have
+  return subjects.map(slug => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const questions = await getQuestionsBySubject(slug!);
+const chapters = groupByChapter(questions);
+const info = subjectInfo[slug!] || { code: slug?.toUpperCase(), name: slug, semester: '?' };
+
+// sort chapters numerically
+const sortedChapters = Object.entries(chapters).sort(([a], [b]) => parseInt(a) - parseInt(b));
+---
+
+<BaseLayout title={`${info.code} - ${info.name}`}>
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="mb-6">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h1 class="text-4xl font-bold text-yellow-800">
+          {info.code}
+        </h1>
+
+        <span class="text-4xl text-yellow-500 font-bold">
+          {info.name}
+        </span>
+      </div>
+
+      <p class="text-zinc-300 mb-8">
+        Semester {info.semester}: {questions.length} questions
+      </p>
+
+      <div class="flex gap-8">
+        <! sidebar: chapter navigation >
+        <aside class="w-64 shrink-0">
+          <div class="sticky top-4 bg-zinc-800 rounded-lg border p-4">
+            <h3 class="font-semibold text-zinc-100 mb-3">
+              Chapters
+            </h3>
+
+            <ul class="space-y-1">
+              {sortedChapters.map(([num, qs]) => (
+                <li>
+                  <a href={`#chapter-${num}`}
+                  class="block py-1 px-2 text-zinc-200 hover:text-blue-600 hover:bg-blue-50 rounded transition">
+                    Chapter {num}
+
+                    <span class="text-xs text-zinc-300 ml-2">
+                      ({qs.length})
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+
+        <! main content>
+        <main class="flex-1">
+          {sortedChapters.map(([num, qs]) => (
+            <section id={`chapter-${num}`} class="mb-10 scroll-mt-20">
+              <h2 class="text-2xl font-semibold text-yellow-500 mb-4 border-b pb-2">
+                Chapter {num}
+              </h2>
+
+              <div class="space-y-4">
+                {qs.map(q => (
+                  <div class="bg-zinc-800 rounded-2xl border p-2 shadow-sm">
+                    <! topic badge>
+                    <div class="mb-3">
+                      <span class="inline-block bg-zinc-700 text-zinc-300 text-sm font-medium px-3 py-1 rounded-xl">
+                        {q.topic}
+                      </span>
+                    </div>
+
+                    <! question text>
+                    <div class="prose max-w-none mb-4 font-serif text-xl text-zinc-200">
+                      {q.content}
+                    </div>
+
+                    <! appearance badge(s)>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                      {q.appearances.map(app => (
+                        <div class="flex items-center gap-1 bg-zinc-700 p-2 rounded-xl">
+                          <span class={app.courseCode === info.code ? "text-green-500" : "text-zinc-300"}>
+                            {app.courseCode}
+                          </span>
+
+                          <span class={app.examType === 'Regular' ? 'text-green-500' : 'text-orange-400'}>
+                            ({app.examType})
+                          </span>
+
+                          <span class="text-zinc-300">
+                            :
+                          </span>
+
+                          <span class="font-medium text-zinc-300">
+                            {app.year} {app.month}
+                          </span>                         
+
+                          <span class="text-zinc-300">
+                            :
+                          </span>
+
+                          <span class="font-medium text-zinc-300">
+                            {app.marks} Marks
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* answer toggle if it has answer */}
+                    {q.hasAnswer && q.answer && (
+                      <details class="mt-4">
+                        <summary class="cursor-pointer text-blue-600 hover:text-blue-800 font-medium">
+                          Show answer
+                        </summary>
+
+                        <div class="mt-3 p-4 bg-gray-50 rounded border-l-4 border-blue-500 prose max-w-none">
+                          {q.answer}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          {sortedChapters.length === 0 && (
+            <div class="text-center py-12 text-gray-500">
+              No questions inserted for this subject yet. Check back later.
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

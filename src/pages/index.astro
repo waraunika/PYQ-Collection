@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layout/BaseLayout.astro"
+import { subjectInfo } from "../lib/questions"
+
+const semesters = Object.entries(
+	Object.entries(subjectInfo).reduce((acc, [slug, info]) => {
+		const sem = info.semester;
+		if (!acc[sem]) acc[sem] = [];
+		acc[sem].push({ slug, ...info });
+		return acc;
+	}, {} as Record<number, Array<{ slug: string; code: string; name: string}>>)
+).sort(([a], [b]) => parseInt(a) - parseInt(b));
+---
+
+<BaseLayout title="Home">
+	<div class="max-w-7xl mx-auto px-4 py-8">
+		<h1 class="text-4xl font-bold text-zinc-100 mb-8">
+			Past Year Questions
+		</h1>
+
+		<p class="text-lg text-zinc-300 mb-8">
+			Browse and search past exam questions from IoE Electronics Courses.
+		</p>
+
+		{semesters.map(([semNum, subjects]) => (
+			<section class="mb-12">
+				<h2 class="text-2xl font-semibold text-zinc-200 mb-4 border-b border-zinc-500 pb-2">
+					Semester {semNum}
+				</h2>
+
+				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+					{subjects.map(subject => (
+						<a
+							href={`/subject/${subject.slug}`}
+							class="block p-6 bg-zinc-800 rounded-lg shadow-sm hover:shadow-md hover:border-yellow-400/80 border-yellow-400/40 border transition"
+						>
+							<h3 class="text-xl font-medium text-yellow-500 uppercase mb-1">
+								{subject.code}
+							</h3>
+
+							<p class="text-yellow-600">
+								{subject.name}
+							</p>
+						</a>
+					))}
+				</div>
+			</section>
+		))}
+	</div>
+</BaseLayout>
