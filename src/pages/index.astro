@@ -14,17 +14,17 @@ const semesters = Object.entries(
 
 <BaseLayout title="Home">
 	<div class="max-w-7xl mx-auto px-4 py-8">
-		<h1 class="text-4xl font-bold text-zinc-100 mb-8">
+		<h1 class="text-4xl font-bold text-yellow-500">
 			Past Year Questions
 		</h1>
 
-		<p class="text-lg text-zinc-300 mb-8">
-			Browse and search past exam questions from IoE Electronics Courses.
+    <p class="text-lg text-yellow-300/70 mb-8">
+			Browse and search Past Year Exam Questions from IoE Electronics Courses.
 		</p>
 
 		{semesters.map(([semNum, subjects]) => (
 			<section class="mb-12">
-				<h2 class="text-2xl font-semibold text-zinc-200 mb-4 border-b border-zinc-500 pb-2">
+        <h2 class="text-2xl font-semibold text-yellow-500 mb-4 border-b border-yellow-500/50 pb-2">
 					Semester {semNum}
 				</h2>
 
@@ -34,11 +34,11 @@ const semesters = Object.entries(
 							href={`/subject/${subject.slug}`}
 							class="block p-6 bg-zinc-800 rounded-lg shadow-sm hover:shadow-md hover:border-yellow-400/80 border-yellow-400/40 border transition"
 						>
-							<h3 class="text-xl font-medium text-yellow-500 uppercase mb-1">
+							<h3 class="font-medium text-yellow-500 uppercase mb-1">
 								{subject.code}
 							</h3>
 
-							<p class="text-yellow-600">
+							<p class="text-yellow-500 text-xl font-semibold">
 								{subject.name}
 							</p>
 						</a>

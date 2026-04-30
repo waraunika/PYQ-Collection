@@ -1,0 +1,14 @@
+---
+import type { Question } from "../lib/questions";
+
+interface Props {
+	questions: Question[];
+	showTopic?: boolean;
+}
+
+const { questions, showTopic = true } = Props;
+
+const groupedByTopic = questions.reduce((acc, q) => {
+  if (!acc[q.topic])
+})
+---
